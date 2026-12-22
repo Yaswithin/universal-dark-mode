@@ -1,0 +1,89 @@
+# Universal Dark Mode
+
+A reversible **dark theme for websites** — a Manifest V3 extension for Chrome / Chromium / Edge / Brave with no dependencies, no network access and no tracking. 🇮🇷 [نسخهٔ فارسی](README.fa.md)
+
+| Before | After |
+|---|---|
+| ![before](docs/before.png) | ![after](docs/after.png) |
+
+*(A synthetic test page from `dev/e2e/fixtures`: header, hero image, form controls, table, code, alert, photo, canvas, video, shadow DOM.)*
+
+## Features
+
+- Runs on `http://` and `https://` pages and their frames, including shadow DOM, content added later and single-page-app route changes.
+- **Leaves sites that are already dark alone** (measured from the page's real background), so nothing is darkened twice. Per site you can force it.
+- **Themes:** Midnight, Graphite, Slate, OLED, or any custom colour; adjustable intensity. Theme colours are checked against WCAG contrast in the test suite (body text ≥ 7:1, other text ≥ 4.5:1).
+- **Never blindly inverts.** It classifies each element from its computed colours; images, video, canvas and background-image heroes are not recoloured. Only neutral, dark UI icons are lightened.
+- **Fully reversible:** turning it off removes every attribute and stylesheet it added.
+- **Per-site control:** own theme/intensity, always on / always off, protect a region (element picker), fix readability of a region, custom CSS, frame handling (smart / all / top only, excluded frame URLs).
+- **Shortcuts** (change at `chrome://extensions/shortcuts`): `Alt+Shift+D` all sites, `Alt+Shift+S` current site.
+- Built-in *Contrast audit and DOM report* in the popup (lists unreadable text, copies JSON for bug reports).
+- Persian (RTL) and English UI; settings export / import / reset.
+
+## Install
+
+1. Download `universal-dark-mode-2.1.0.zip` from [Releases](../../releases) and unzip it to a folder you will keep (Chrome loads the extension from that folder).
+2. Open `chrome://extensions`, enable **Developer mode**.
+3. Click **Load unpacked** and choose the folder that directly contains `manifest.json`.
+4. Optional: pin the icon. Requires Chrome / Chromium 121 or newer.
+
+From source: clone this repo and load the [`extension/`](extension) folder the same way. To update, replace the folder contents and press the reload button on the extension card (settings are kept).
+
+## Using it
+
+- **Popup:** master switch, theme, intensity, *this site / all sites* scope, status line (active / off / "already dark" with a *Force theme* button), audit and picker tools.
+- **Options page** (`⋯` → Options on the extension card): general options, per-site list, protected/forced selectors, custom CSS, frame handling, import/export.
+- **Skip already-dark sites** is on by default; turn it off in the popup or options to theme every site.
+
+## Permissions — and why
+
+| Permission | Why |
+|---|---|
+| `http://*/*`, `https://*/*` (content script) | a dark theme must run on every page you open |
+| `storage` | your settings, kept on your device only |
+| `scripting` | the popup's contrast/DOM report and element picker run a packaged function in the current tab |
+
+No `tabs`, `webRequest`, `cookies`, `history` or `downloads`. No network requests, no remote code, no analytics. See [PRIVACY.md](PRIVACY.md).
+
+## Troubleshooting
+
+- **Nothing happens:** reload the page after installing; the extension cannot run on `chrome://`, the Web Store, PDF viewers, `file://` or other extensions' pages.
+- **A site looks wrong:** open the popup → *Contrast audit and DOM report* → copy the report, then try *protect* (to keep a region original), *fix readability*, or per-site custom CSS; or set the site to *always off*. Please open an issue with the report.
+- **Site is dark but we darkened it anyway / the other way round:** detection runs at page load. Use per-site *always on* / *always off*.
+- **Shortcut does nothing:** another extension may own it — check `chrome://extensions/shortcuts`.
+- **Flash of white on first paint:** once the extension knows the theme applies, the first paint is held (dark canvas, hidden `<body>`) for at most 350 ms. At most one frame — the one painted before Chrome returns your settings — can still be light. Sites that paint before `document_start` scripts run cannot be helped.
+
+## How it works
+
+The engine does not know any site's class names. It reads each element's **computed** colours, classifies it as a surface, text, border, icon or protected content, and marks it with `data-acdm-*` attributes. One adopted stylesheet — scoped under `html[data-acdm="on"]`, with a `:host`-scoped copy for shadow roots — maps those marks to design tokens. Work is chunked on idle time; in the test suite a 10 000-element page was processed in about a second on the test machine.
+
+```
+extension/   the extension (load this folder)
+dev/         tests, Playwright e2e, CSS/icon generators, build script
+docs/        screenshots
+```
+
+## Development and tests
+
+```bash
+npm install
+npm test                  # repo checks, service-worker logic, jsdom suites
+pip install playwright && playwright install chromium
+npm run test:browser      # the same jsdom suites, executed in real Chromium
+npm run e2e               # real-Chromium end-to-end on fixture pages
+npm run build             # dist/universal-dark-mode-<version>.zip (self-verifying)
+npm run gen:css           # styles/*.css are GENERATED by dev/gen_base_css.py — edit the generator
+```
+
+What is and is **not** verified is listed honestly in [TESTING.md](TESTING.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+
+## Known limits
+
+- UIs drawn on `<canvas>`, cross-origin images (for icon sampling — browser security) and PDF viewers cannot be restyled. Closed shadow roots are reachable through the extension API and are themed. Cross-origin iframes are themed by their own copy of the extension, independently.
+- Heavy sites with unusual CSS may need one protect/readability region or custom CSS.
+- Native-dark detection re-runs after load when `<html>`/`<body>` attributes change, on SPA navigation and on OS colour-scheme changes. A site that switches light↔dark through something else (e.g. only an inner container's colours, with `<body>` unchanged) is not noticed: use *Always on / Always off* for that site.
+- Not yet tested on a large set of real websites; not published to the Chrome Web Store.
+
+## License
+
+[MIT](LICENSE) — © Universal Dark Mode contributors.
