@@ -1,0 +1,74 @@
+{
+  "manifest_version": 3,
+  "name": "Universal Dark Mode",
+  "short_name": "Dark Mode",
+  "version": "2.1.0",
+  "description": "A complete, reversible dark theme for every website. Skips sites that are already dark. Media, video and canvas content is never recoloured. No tracking, no network access.",
+  "minimum_chrome_version": "121",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Universal Dark Mode",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/off-16.png",
+      "32": "icons/off-32.png",
+      "48": "icons/off-48.png"
+    }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "permissions": [
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "shared/constants.js",
+        "shared/color.js",
+        "shared/settings.js",
+        "shared/palette.js",
+        "content/theme-engine.js",
+        "content/content-guard.js",
+        "content/surface-scanner.js",
+        "content/picker.js",
+        "content/main.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    }
+  ],
+  "commands": {
+    "toggle-dark-mode": {
+      "suggested_key": {
+        "default": "Alt+Shift+D"
+      },
+      "description": "Toggle Dark Mode on/off"
+    },
+    "toggle-site": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Toggle Dark Mode for the current site"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset=utf-8><title>Frames</title></head>
+<body style="margin:0;background:#fff;color:#222;font:16px sans-serif"><h2>Parent page</h2>
+<iframe id="same" src="/light.html" width="500" height="300"></iframe>
+<iframe id="cross" src="http://localhost:8765/light.html" width="500" height="300"></iframe>
+<iframe id="srcdoc" width="400" height="120" srcdoc="<body style='background:#fff;color:#000'><p id='p' style='background:#eee'>srcdoc content</p>"></iframe>
+<iframe id="sandbox" sandbox="allow-scripts" src="/dark.html" width="300" height="120"></iframe>
+</body></html>

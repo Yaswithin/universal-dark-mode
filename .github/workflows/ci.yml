@@ -1,0 +1,38 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  unit:
+    name: Unit tests (Node + jsdom)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npm test
+      - name: Generated CSS is up to date
+        run: python3 dev/gen_base_css.py && git diff --exit-code extension/styles
+  browser:
+    name: Real Chromium (same suites + end-to-end) and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python3 dev/browser-tests.py
+      - run: python3 dev/e2e/run.py
+      - run: python3 dev/build.py
+  real-extension:
+    name: Real installed extension (non-blocking, experimental)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright && playwright install --with-deps chromium
+      # exit 3 = this Chromium build refuses unpacked extensions (reported as SKIPPED, not as a pass)
+      - run: xvfb-run -a python3 dev/e2e/real-extension.py

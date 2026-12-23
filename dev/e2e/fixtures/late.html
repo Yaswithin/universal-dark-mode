@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset=utf-8><title>Late and closed shadow roots</title>
+<style>body{margin:0;font:16px sans-serif;background:#fff;color:#222}.box{background:#fafafa;margin:12px;padding:12px;border:1px solid #ddd}</style></head>
+<body><div class="box"><late-card id="lc"></late-card></div><div class="box" id="closedhost"></div>
+<script>
+// A custom element that attaches its (open) shadow root 2.5 s after it was created: there is no DOM event for that.
+customElements.define('late-card', class extends HTMLElement {
+  connectedCallback() { setTimeout(() => { const r = this.attachShadow({ mode: 'open' }); r.innerHTML = '<div id="li" style="background:#fff;color:#000;padding:8px">late open root</div>'; }, 2500); }
+});
+// A closed shadow root: invisible to page-level DOM APIs, reachable by extensions through chrome.dom.openOrClosedShadowRoot.
+const cr = document.getElementById('closedhost').attachShadow({ mode: 'closed' });
+cr.innerHTML = '<div id="ci" style="background:#fff;color:#000;padding:8px">closed root</div>';
+window.__cr = cr;
+</script></body></html>

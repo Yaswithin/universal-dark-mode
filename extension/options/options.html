@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Universal Dark Mode — Options</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <h1 data-i18n="opts.title"></h1>
+      <p class="muted" data-i18n="opts.about"></p>
+    </header>
+
+    <section class="card">
+      <h2 data-i18n="opts.general"></h2>
+      <div class="field">
+        <label for="frameMode" data-i18n="opts.frames"></label>
+        <select id="frameMode">
+          <option value="smart" data-i18n="opts.frames.smart"></option>
+          <option value="top" data-i18n="opts.frames.top"></option>
+          <option value="all" data-i18n="opts.frames.all"></option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="language" data-i18n="opts.language"></label>
+        <select id="language">
+          <option value="auto" data-i18n="opts.language.auto"></option>
+          <option value="fa">فارسی</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <label class="check"><input type="checkbox" id="skipDark"><span data-i18n="opts.skipDark"></span></label>
+      <label class="check"><input type="checkbox" id="debug"><span data-i18n="opts.debug"></span></label>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="opts.protect"></h2>
+      <p class="muted" data-i18n="opts.protect.d"></p>
+      <textarea id="globalProtect" rows="4" spellcheck="false" dir="ltr" placeholder=".video-player&#10;div.my-canvas-wrapper"></textarea>
+      <div class="warn" id="globalProtectWarn" hidden></div>
+      <button type="button" class="btn primary" id="saveGlobalProtect" data-i18n="opts.save"></button>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="opts.sites"></h2>
+      <div id="sites"></div>
+      <p class="muted" id="sitesEmpty" data-i18n="opts.sites.empty"></p>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="opts.data"></h2>
+      <div class="actions">
+        <button type="button" class="btn" id="export" data-i18n="opts.export"></button>
+        <label class="btn" for="importFile" data-i18n="opts.import"></label>
+        <input type="file" id="importFile" accept="application/json" hidden>
+        <button type="button" class="btn danger" id="reset" data-i18n="opts.reset"></button>
+      </div>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </main>
+  <script src="../shared/constants.js"></script>
+  <script src="../shared/color.js"></script>
+  <script src="../shared/settings.js"></script>
+  <script src="../shared/palette.js"></script>
+  <script src="../shared/i18n.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

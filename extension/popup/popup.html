@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Universal Dark Mode</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app" id="app">
+    <header class="head">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="var(--acdm-l2)"/>
+          <path d="M18.5 7.2a9 9 0 1 0 6.3 14.6A7.4 7.4 0 0 1 18.5 7.2z" fill="var(--acdm-accent)"/>
+          <circle cx="23.6" cy="10.4" r="1.5" fill="var(--acdm-text)"/>
+        </svg>
+        <h1 class="title" data-i18n="app.title"></h1>
+      </div>
+      <button type="button" class="switch" id="master" role="switch" aria-checked="true" data-i18n-aria="master.label">
+        <span class="knob"></span>
+      </button>
+    </header>
+
+    <section class="status" id="status" aria-live="polite">
+      <span class="dot" id="statusDot"></span>
+      <div class="status-text">
+        <div id="statusText"></div>
+        <div class="host" id="hostLine"></div>
+      </div>
+      <button type="button" class="btn small primary" id="statusAction" hidden></button>
+    </section>
+
+    <div id="controls">
+      <section class="block" id="scopeBlock">
+        <div class="seg" id="scope" role="group">
+          <button type="button" data-scope="global" data-i18n="scope.all"></button>
+          <button type="button" data-scope="site" data-i18n="scope.site"></button>
+        </div>
+        <button type="button" class="link" id="resetSite" hidden data-i18n="site.reset"></button>
+      </section>
+
+      <section class="block">
+        <h2 data-i18n="section.theme"></h2>
+        <div class="themes" id="themes" role="radiogroup" data-i18n-aria="section.theme"></div>
+      </section>
+
+      <section class="block">
+        <div class="row-head">
+          <h2 id="intensityLabel" data-i18n="section.intensity"></h2>
+          <output id="intensityValue" class="value"></output>
+        </div>
+        <input type="range" id="intensity" min="0" max="100" step="1" aria-labelledby="intensityLabel">
+        <div class="range-legend"><span data-i18n="intensity.soft"></span><span data-i18n="intensity.deep"></span></div>
+      </section>
+
+      <section class="block">
+        <h2 data-i18n="section.accent"></h2>
+        <div class="swatches" id="swatches" role="radiogroup" data-i18n-aria="section.accent"></div>
+      </section>
+
+      <section class="block toggles">
+        <label class="toggle">
+          <span class="toggle-text"><span data-i18n="opt.preserve"></span><small data-i18n="opt.preserve.d"></small></span>
+          <input type="checkbox" id="optPreserve" class="tgl">
+        </label>
+        <label class="toggle">
+          <span class="toggle-text"><span data-i18n="opt.icons"></span><small data-i18n="opt.icons.d"></small></span>
+          <input type="checkbox" id="optIcons" class="tgl">
+        </label>
+        <label class="toggle">
+          <span class="toggle-text"><span data-i18n="opt.skipDark"></span><small data-i18n="opt.skipDark.d"></small></span>
+          <input type="checkbox" id="optSkipDark" class="tgl">
+        </label>
+        <label class="toggle">
+          <span class="toggle-text"><span data-i18n="opt.auto"></span><small data-i18n="opt.auto.d"></small></span>
+          <input type="checkbox" id="optAuto" class="tgl">
+        </label>
+      </section>
+
+      <section class="block" id="siteBlock">
+        <h2 data-i18n="section.site"></h2>
+        <div class="seg three" id="mode" role="group" data-i18n-aria="section.site">
+          <button type="button" data-mode="inherit" data-i18n="mode.inherit"></button>
+          <button type="button" data-mode="on" data-i18n="mode.on"></button>
+          <button type="button" data-mode="off" data-i18n="mode.off"></button>
+        </div>
+      </section>
+    </div>
+
+    <footer class="foot">
+      <div class="foot-actions">
+        <button type="button" class="btn" id="pick" data-i18n="footer.pick"></button>
+        <button type="button" class="btn" id="fix" data-i18n="footer.fix"></button>
+        <button type="button" class="btn ghost" id="openOptions" data-i18n="footer.options"></button>
+        <button type="button" class="btn ghost lang" id="lang" data-i18n="lang.toggle" lang="en"></button>
+      </div>
+      <button type="button" class="btn ghost" id="audit" data-i18n="footer.audit"></button>
+      <div class="audit" id="auditOut" hidden>
+        <div class="audit-sum" id="auditSum"></div>
+        <ul class="audit-list" id="auditList"></ul>
+        <button type="button" class="btn small" id="copyReport" data-i18n="audit.copy"></button>
+      </div>
+      <div class="meta" id="stats"></div>
+      <div class="meta" data-i18n="footer.shortcut"></div>
+    </footer>
+  </main>
+
+  <script src="../shared/constants.js"></script>
+  <script src="../shared/color.js"></script>
+  <script src="../shared/settings.js"></script>
+  <script src="../shared/palette.js"></script>
+  <script src="../shared/i18n.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

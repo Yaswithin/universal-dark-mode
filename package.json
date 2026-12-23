@@ -1,0 +1,18 @@
+{
+  "name": "universal-dark-mode",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Dev tooling for the Universal Dark Mode browser extension (the extension itself has no dependencies).",
+  "license": "MIT",
+  "scripts": {
+    "test": "node dev/check-repo.js && node dev/sw-tests.js && node dev/run-tests.js && node dev/smoke-ui.js",
+    "test:browser": "python3 dev/browser-tests.py",
+    "e2e": "python3 dev/e2e/run.py",
+    "build": "python3 dev/build.py",
+    "gen:css": "python3 dev/gen_base_css.py",
+    "gen:icons": "python3 dev/make_icons.py"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.0"
+  }
+}
