@@ -8,15 +8,20 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); c ? pass++ : 
 
 function makeSandbox(initialStore) {
   const store = Object.assign({}, initialStore);
-  const listeners = { message: [], command: [], installed: [], changed: [] };
-  const calls = { icon: [], title: [], fetch: 0, sendMessage: [] };
+  const listeners = { message: [], command: [], installed: [], changed: [], permAdded: [] };
+  const calls = { icon: [], title: [], fetch: 0, sendMessage: [], inject: [], created: [] };
   let activeTab = null;
+  let openTabs = [];
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
   const chrome = {
     runtime: {
       id: 'test-id', getURL: (p) => 'chrome-extension://test-id/' + p,
       onMessage: { addListener: (f) => listeners.message.push(f) },
-      onInstalled: { addListener: (f) => listeners.installed.push(f) }
+      onInstalled: { addListener: (f) => listeners.installed.push(f) },
+      getManifest: () => manifest
     },
+    permissions: { onAdded: { addListener: (f) => listeners.permAdded.push(f) } },
+    scripting: { executeScript: async (o) => { calls.inject.push(o); const t = openTabs.find((x) => x.id === o.target.tabId); if (t && t.fail) throw new Error('Cannot access contents of the page'); } },
     action: { setIcon: async (o) => { calls.icon.push(o); }, setTitle: async (o) => { calls.title.push(o); } },
     commands: { onCommand: { addListener: (f) => listeners.command.push(f) } },
     storage: {
@@ -26,7 +31,11 @@ function makeSandbox(initialStore) {
       },
       onChanged: { addListener: (f) => listeners.changed.push(f) }
     },
-    tabs: { query: async () => (activeTab ? [activeTab] : []), sendMessage: async (id, m) => { calls.sendMessage.push([id, m]); } }
+    tabs: {
+      query: async (q) => (q && q.url ? openTabs : (activeTab ? [activeTab] : [])),
+      sendMessage: async (id, m) => { calls.sendMessage.push([id, m]); },
+      create: async (o) => { calls.created.push(o); }
+    }
   };
   const sandbox = { chrome, console, structuredClone, JSON, URL, Promise, setTimeout, clearTimeout, Map, Set, WeakMap, WeakSet };
   sandbox.self = sandbox;
@@ -39,7 +48,7 @@ function makeSandbox(initialStore) {
   vm.createContext(sandbox);
   sandbox.importScripts = (...files) => files.forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, 'background', f), 'utf8'), sandbox, { filename: f }));
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'background/service-worker.js'), 'utf8'), sandbox, { filename: 'service-worker.js' });
-  return { sandbox, store, listeners, calls, setTab: (t) => { activeTab = t; } };
+  return { sandbox, store, listeners, calls, setTab: (t) => { activeTab = t; }, setOpenTabs: (t) => { openTabs = t; } };
 }
 const send = (env, msg, sender) => new Promise((res) => {
   let responded = false;
@@ -93,6 +102,26 @@ const K = (() => { const s = { self: {} }; s.self = s; vm.createContext(s); vm.r
   env = makeSandbox({ 'acdm.settings': 'garbage' });
   await env.listeners.installed[0](); await tick();
   ok(env.store['acdm.settings'].global.enabled === true, 'corrupt stored settings are replaced by defaults');
+
+  // ── install robustness: already-open tabs, welcome page, permission grants ──
+  console.log('Install and access');
+  env = makeSandbox({});
+  env.setOpenTabs([{ id: 11, url: 'https://a.example/' }, { id: 12, url: 'http://b.example/', discarded: true }, { id: 13, url: 'https://store.example/', fail: true }, { id: 14, url: 'https://c.example/' }]);
+  await env.listeners.installed[0]({ reason: 'install' }); await tick();
+  const injected = env.calls.inject.map((c) => c.target.tabId);
+  ok(injected.includes(11) && injected.includes(14), 'install: the content scripts are injected into tabs that were already open (no reload needed)');
+  ok(!injected.includes(12), 'install: discarded tabs are skipped');
+  ok(injected.includes(13) && injected.includes(14), 'install: a tab that refuses injection does not stop the others');
+  const want = K.MSG && JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).content_scripts[0].js;
+  ok(env.calls.inject.every((c) => c.target.allFrames === true && JSON.stringify(c.files) === JSON.stringify(want)), 'injection uses exactly the manifest content-script files, in all frames');
+  ok(env.calls.created.length === 1 && /options\/options\.html\?welcome=1$/.test(env.calls.created[0].url), 'first install opens the welcome page once');
+  env = makeSandbox({}); env.setOpenTabs([{ id: 21, url: 'https://a.example/' }]);
+  await env.listeners.installed[0]({ reason: 'update' }); await tick();
+  ok(env.calls.created.length === 0 && env.calls.inject.length === 1, 'update: re-injects into open tabs but does not open the welcome page');
+  env = makeSandbox({}); env.setOpenTabs([{ id: 31, url: 'https://a.example/' }]);
+  ok(env.listeners.permAdded.length === 1, 'a permissions.onAdded listener is registered');
+  env.listeners.permAdded[0]({ origins: ['https://*/*'] }); await tick();
+  ok(env.calls.inject.length === 1 && env.calls.inject[0].target.tabId === 31, 'granting site access injects into the open tabs immediately');
 
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

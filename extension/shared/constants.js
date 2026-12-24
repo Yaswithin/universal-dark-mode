@@ -18,7 +18,7 @@
   });
 
   ACDM.constants = Object.freeze({
-    VERSION: '2.1.0',
+    VERSION: '2.1.1',
     STORAGE_KEY: 'acdm.settings',
     SCHEMA_VERSION: 1,
 

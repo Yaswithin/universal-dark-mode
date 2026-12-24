@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Universal Dark Mode",
   "short_name": "Dark Mode",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "A complete, reversible dark theme for every website. Skips sites that are already dark. Media, video and canvas content is never recoloured. No tracking, no network access.",
   "minimum_chrome_version": "121",
   "icons": {

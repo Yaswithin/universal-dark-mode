@@ -111,3 +111,6 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16p
 .audit-sum { font-weight: 650; }
 .audit-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; max-height: 120px; overflow: auto; font-size: 11.5px; color: var(--acdm-text-muted); }
 .audit-list li { direction: ltr; unicode-bidi: isolate; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#accessHint { margin: 0; padding: 10px 16px; border-block-end: 1px solid var(--acdm-border); background: var(--acdm-l2); }
+#accessHint.error { color: var(--acdm-hue-0); }

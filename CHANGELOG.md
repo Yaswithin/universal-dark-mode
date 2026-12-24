@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.1 — install and site-access fixes
+
+Reported: "Load unpacked shows nothing / no permission prompt". Findings (release v2.1.0 inspected on GitHub): the published ZIP is structurally correct (`manifest.json` at the root, 32 files, identical to `extension/`, valid manifest) and the real-Chromium CI job loaded the extension. What was wrong:
+
+- **Already-open tabs were never themed after install**: Chrome injects declared content scripts only into pages loaded afterwards. The service worker now injects the packaged content scripts into all open http(s) tabs on install/update and whenever site access is granted (idempotent).
+- **No visible confirmation of the install**: a welcome page now opens once on first install (pin the icon, what to expect, where Site access lives).
+- **Withheld site access looked like "unsupported page"**: with Site access = *On click / On specific sites* Chrome hides `tab.url`, and the popup said the page was unsupported. It now says **no access**, offers an **Allow access** button (requests only the current site's origin, no port) and explains the Chrome setting; declining or an API error is handled without exceptions.
+- **CI was red** since the release commit: the "generated CSS is up to date" step failed because the generator wrote one extra trailing blank line compared with the committed CSS (now byte-identical).
+- **`dev/e2e/real-extension.py` crashed** (exit 1) on GitHub's runner by passing a port to a match pattern; fixed, each check is now isolated and the result is written to the Actions step summary.
+- README: explicit asset to download (not *Source code* / `*-github-repo.zip`), folder to select, troubleshooting for managed browsers, Chrome version, site access.
+
 ## 2.1.0 — fixes for the known limitations of 2.0.0
 
 - **SPA / late changes:** native-dark detection now runs in both directions after load. A themed page that turns dark (route change, the site's own theme switch, OS scheme change) releases the theme; a released page that turns light is themed again. Triggered by changes to `class`/`style`/`data-theme`-style attributes on `<html>`/`<body>`, `popstate`/`hashchange`/Navigation API and `prefers-color-scheme`; debounced (450 ms) and bounded to 8 flips per minute.

@@ -61,8 +61,37 @@ chrome.commands.onCommand.addListener(async (command) => {
   } catch (e) { /* ignore */ }
 });
 
-chrome.runtime.onInstalled.addListener(async () => {
+// Chrome injects declared content scripts only into pages loaded AFTER the extension (or a newly granted host
+// permission) exists, so tabs that were already open look "unchanged" until reloaded — the most common reason
+// for "I installed it and nothing happened". Inject into those tabs ourselves. The content script is idempotent
+// (it guards against running twice), and restricted pages (Web Store, chrome://, tabs without access) are skipped.
+async function injectIntoOpenTabs() {
+  let tabs = [];
+  try {
+    tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] });
+  } catch (e) { return 0; }
+  const files = chrome.runtime.getManifest().content_scripts[0].js;
+  let injected = 0;
+  for (const tab of tabs) {
+    if (tab.id == null || tab.discarded) continue;
+    try {
+      await chrome.scripting.executeScript({ target: { tabId: tab.id, allFrames: true }, files });
+      injected++;
+    } catch (e) { /* no access to this page, or the tab went away */ }
+  }
+  return injected;
+}
+
+chrome.runtime.onInstalled.addListener(async (details) => {
   try {
     await S.update(() => undefined); // writes defaults / migrates the stored schema (drops the legacy customHosts list)
   } catch (e) { console.warn('[ACDM] install setup failed', e); }
+  await injectIntoOpenTabs();
+  if (details && details.reason === 'install') {
+    // First install only: a visible confirmation (the toolbar icon is hidden in the puzzle menu by default).
+    chrome.tabs.create({ url: chrome.runtime.getURL('options/options.html?welcome=1') }).catch(() => {});
+  }
 });
+
+// The user granted (or re-granted) site access from the popup or from chrome://extensions → Site access.
+chrome.permissions.onAdded.addListener(() => { injectIntoOpenTabs(); });

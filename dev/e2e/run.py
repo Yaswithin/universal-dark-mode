@@ -216,6 +216,18 @@ async def main():
         check('prefers-reduced-motion: no transition is started, change is applied instantly', await pg.evaluate('window.__vt') == 0 and (await pg.evaluate(tok)) != before)
         await ctx.close()
 
+        print('Tabs that were open before the extension existed (service worker injects after install)')
+        ctx, pg, errs = await page(b, 'light.html', wait=0.6, extension=False)
+        before = await pg.evaluate("document.documentElement.getAttribute('data-acdm')")
+        await pg.evaluate(shim({})); await pg.evaluate(SRC); await asyncio.sleep(1.5)
+        r1 = await pg.evaluate("[document.documentElement.getAttribute('data-acdm'), document.adoptedStyleSheets.length, getComputedStyle(document.body).visibility, (" + LUM + ")(getComputedStyle(document.querySelector('.card')).backgroundColor)]")
+        check('a page loaded without the extension is themed by a late injection (what chrome.scripting.executeScript does on install)', before is None and r1[0] == 'on' and r1[2] == 'visible' and r1[3] < 0.1, (before, r1))
+        await pg.evaluate(SRC); await asyncio.sleep(0.8)
+        r2 = await pg.evaluate("[document.documentElement.getAttribute('data-acdm'), document.adoptedStyleSheets.length]")
+        check('injecting the same scripts a second time is harmless (no duplicate stylesheet or observers)', r2 == ['on', r1[1]], (r1, r2))
+        check('no page errors on late injection', not errs, errs[:2])
+        await ctx.close()
+
         print('Nested frames')
         ctx, pg, errs = await page(b, 'frames.html', wait=3)
         res = {}

@@ -31,3 +31,6 @@ select:focus, textarea:focus { border-color: var(--acdm-accent); outline: none; 
 .hosts li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border: 1px solid var(--acdm-border); border-radius: 10px; background: var(--acdm-l2); }
 .hosts li span { direction: ltr; unicode-bidi: isolate; }
 .toast { position: fixed; inset-block-end: 20px; inset-inline-start: 50%; transform: translateX(-50%); padding: 9px 16px; border-radius: 10px; background: var(--acdm-l4); box-shadow: var(--acdm-shadow-lg); }
+
+.welcome ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px; }
+.welcome { border-color: var(--acdm-border-selected); }

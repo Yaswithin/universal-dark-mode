@@ -1,6 +1,6 @@
 {
   "name": "universal-dark-mode",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "description": "Dev tooling for the Universal Dark Mode browser extension (the extension itself has no dependencies).",
   "license": "MIT",

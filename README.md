@@ -22,10 +22,10 @@ A reversible **dark theme for websites** — a Manifest V3 extension for Chrome 
 
 ## Install
 
-1. Download `universal-dark-mode-2.1.0.zip` from [Releases](../../releases) and unzip it to a folder you will keep (Chrome loads the extension from that folder).
-2. Open `chrome://extensions`, enable **Developer mode**.
-3. Click **Load unpacked** and choose the folder that directly contains `manifest.json`.
-4. Optional: pin the icon. Requires Chrome / Chromium 121 or newer.
+1. From the [Releases](../../releases) page download **`universal-dark-mode-2.1.1.zip`** (listed under *Assets*). Do **not** use *Source code (zip / tar.gz)* or `*-github-repo.zip`: those contain the whole repository, and the extension is only its `extension/` subfolder.
+2. Unzip it to a folder you will keep (Chrome loads the extension from that folder; deleting it uninstalls the extension). Open the folder: you must see `manifest.json`, `popup`, `content`… directly inside.
+3. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and choose that folder.
+4. A card *Universal Dark Mode* appears and a welcome tab opens. Pin the icon (puzzle-piece menu). Tabs that are already open are themed automatically — no reload needed. Requires Chrome / Chromium 121 or newer (`chrome://version`).
 
 From source: clone this repo and load the [`extension/`](extension) folder the same way. To update, replace the folder contents and press the reload button on the extension card (settings are kept).
 
@@ -47,7 +47,10 @@ No `tabs`, `webRequest`, `cookies`, `history` or `downloads`. No network request
 
 ## Troubleshooting
 
-- **Nothing happens:** reload the page after installing; the extension cannot run on `chrome://`, the Web Store, PDF viewers, `file://` or other extensions' pages.
+- **Load unpacked shows an error / no card appears:** you chose the wrong folder (the one you pick must contain `manifest.json` directly — not the repository root, not the zip). On a managed browser (`chrome://management`) developer mode or unpacked extensions may be blocked by policy. Check `chrome://version` is 121+. If a card appears with an **Errors** button, open it and report the text.
+- **Installed, but nothing changes:** click the toolbar icon — the status line says why. The extension cannot run on `chrome://`, the Web Store, PDF viewers, `file://` or other extensions' pages. Already-open tabs are themed by the install step; if one is not, reload it.
+- **"The extension has no access to this site" / no permission prompt appeared:** an unpacked extension is granted its site access at install without any prompt. If you (or Chrome) set **Site access** to *On click* or *On specific sites*, the theme cannot run: press **Allow access** in the popup, or open `chrome://extensions` → *Details* → *Site access* → **On all sites**.
+- **The icon is not visible:** Chrome hides new extensions in the puzzle-piece menu; pin it there.
 - **A site looks wrong:** open the popup → *Contrast audit and DOM report* → copy the report, then try *protect* (to keep a region original), *fix readability*, or per-site custom CSS; or set the site to *always off*. Please open an issue with the report.
 - **Site is dark but we darkened it anyway / the other way round:** detection runs at page load. Use per-site *always on* / *always off*.
 - **Shortcut does nothing:** another extension may own it — check `chrome://extensions/shortcuts`.

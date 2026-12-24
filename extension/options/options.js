@@ -129,6 +129,7 @@
 
   (async function init() {
     settings = await S.load();
+    if (/[?&]welcome=1(&|$)/.test(location.search)) $('#welcome').hidden = false;
     bind();
     render();
     S.subscribe((next) => { settings = next; render(); });

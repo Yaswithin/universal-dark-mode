@@ -148,5 +148,6 @@ s.append(f'''
 files['content-protection.css'] = '\n'.join(s) + '\n'
 
 for name, text in files.items():
-    open(os.path.join(OUT, name), 'w', encoding='utf-8').write(text)
+    # exactly one trailing newline: keeps the output identical to what is committed (the CI 'up to date' check)
+    open(os.path.join(OUT, name), 'w', encoding='utf-8').write(text.rstrip('\n') + '\n')
 print('written:', ', '.join(files))

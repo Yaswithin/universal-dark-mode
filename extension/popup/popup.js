@@ -5,7 +5,7 @@
   const K = A.constants, S = A.settings, P = A.palette, I = A.i18n, M = K.MSG;
   const $ = (sel) => document.querySelector(sel);
 
-  const state = { native: false, settings: null, tab: null, host: '', webTab: false, scope: 'global', lang: 'fa', stats: null, localUntil: 0 };
+  const state = { hasAll: true, hasOrigin: true, accessDenied: false, native: false, settings: null, tab: null, host: '', webTab: false, scope: 'global', lang: 'fa', stats: null, localUntil: 0 };
 
   // ───────── helpers ─────────
   const t = (key, vars) => I.t(state.lang, key, vars);
@@ -116,13 +116,57 @@
     box.appendChild(custom);
   }
 
+  function showGrant(origins, action, hint) {
+    action.hidden = false;
+    action.textContent = t('btn.grantAccess');
+    action.onclick = () => grant(origins);
+    hint.hidden = false;
+    hint.textContent = state.accessDenied ? t('access.denied') : t('access.hint');
+    hint.classList.toggle('error', state.accessDenied);
+  }
+
+  // Must run from the click handler itself (user gesture). Declining or an error is a normal outcome, not a crash.
+  async function grant(origins) {
+    let granted = false;
+    try { granted = await chrome.permissions.request({ origins }); } catch (e) { granted = false; }
+    state.accessDenied = !granted;
+    await checkAccess();
+    render();
+    if (granted) setTimeout(loadStats, 600); // the service worker injects into open tabs when the grant lands
+  }
+
+  // Is Chrome withholding site access (Site access: "On click" / "On specific sites")?
+  async function checkAccess() {
+    const ALL = { origins: ['http://*/*', 'https://*/*'] };
+    try { state.hasAll = await chrome.permissions.contains(ALL); } catch (e) { state.hasAll = true; }
+    state.hasOrigin = true;
+    if (state.webTab && state.tab && state.tab.url) {
+      try {
+        const u = new URL(state.tab.url);
+        state.pattern = u.protocol + '//' + u.hostname + '/*'; // match patterns carry no port
+        state.hasOrigin = state.hasAll || (await chrome.permissions.contains({ origins: [state.pattern] }));
+      } catch (e) { state.hasOrigin = true; }
+    }
+  }
+
   function renderStatus(r) {
     const text = $('#statusText'), dot = $('#statusDot'), action = $('#statusAction');
     action.hidden = true;
     $('#hostLine').textContent = state.host;
+    const hint = $('#accessHint');
+    hint.hidden = true;
+    hint.classList.remove('error');
     let msg, on = false;
-    if (!state.webTab) msg = t('status.unsupportedPage');
-    else if (!r.masterEnabled) msg = t('status.masterOff');
+    if (!state.webTab && state.tab && !state.tab.url && !state.hasAll) {
+      // Chrome hides tab.url without site access: this is "no permission", not "unsupported page" (system pages
+      // also have no URL, which is why the hint is shown and the user can simply decline).
+      msg = t('status.noAccess');
+      showGrant(['http://*/*', 'https://*/*'], action, hint);
+    } else if (!state.webTab) msg = t('status.unsupportedPage');
+    else if (!state.hasOrigin) {
+      msg = t('status.noAccess');
+      showGrant([state.pattern], action, hint);
+    } else if (!r.masterEnabled) msg = t('status.masterOff');
     else if (r.mode === 'off') msg = t('status.siteOff');
     else if (!r.active) {
       msg = t('status.manual');
@@ -295,6 +339,7 @@
     state.host = state.tab ? hostOf(state.tab.url || '') : '';
     state.webTab = !!state.host;
     state.settings = await S.load();
+    await checkAccess();
     if (state.webTab && S.resolve(state.settings, state.host).supported && state.settings.sites[state.host] && state.settings.sites[state.host].overrides) state.scope = 'site';
     buildThemeCards();
     buildSwatches();
